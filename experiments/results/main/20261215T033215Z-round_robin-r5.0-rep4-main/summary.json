@@ -1,0 +1,44 @@
+{
+  "run_id": "20261215T033215Z-round_robin-r5.0-rep4-main",
+  "algorithm": "round_robin",
+  "rate_target_rps": 5.0,
+  "rep": 4,
+  "duration_s": 40.0,
+  "warmup_s": 10,
+  "total_all": 250,
+  "total_warmup": 50,
+  "total_measured": 200,
+  "completed": 200,
+  "failed": 0,
+  "timeouts": 0,
+  "achieved_rps_window": 5.0,
+  "achieved_rps_span": 4.999885398481002,
+  "throughput_rps": 5.0,
+  "post_latency_ms": {
+    "n": 200,
+    "mean": 206.5149762699548,
+    "p50": 82.9516194999087,
+    "p95": 577.1984157499901,
+    "p99": 891.7027992698052,
+    "min": 27.80556399920897,
+    "max": 1278.5422569995717
+  },
+  "e2e_latency_ms": {
+    "n": 200,
+    "mean": 468.6358218299756,
+    "p50": 378.60779899983754,
+    "p95": 969.0018717998101,
+    "p99": 1296.2293808505804,
+    "min": 94.24805600065156,
+    "max": 1480.1439559996652
+  },
+  "replica_distribution_post": {
+    "6355a6635931": 63,
+    "e4be61da98b3": 70,
+    "ccbc0d0f8811": 67
+  },
+  "replica_cv": 0.04301162633521313,
+  "replica_max_min_ratio": 1.1111111111111112,
+  "queue_len_before": 0,
+  "queue_len_after": 0
+}

@@ -1,0 +1,44 @@
+{
+  "run_id": "20261215T032113Z-least_conn-r5.0-rep2-main",
+  "algorithm": "least_conn",
+  "rate_target_rps": 5.0,
+  "rep": 2,
+  "duration_s": 40.0,
+  "warmup_s": 10,
+  "total_all": 250,
+  "total_warmup": 50,
+  "total_measured": 200,
+  "completed": 200,
+  "failed": 0,
+  "timeouts": 0,
+  "achieved_rps_window": 5.0,
+  "achieved_rps_span": 4.999986958325463,
+  "throughput_rps": 5.0,
+  "post_latency_ms": {
+    "n": 200,
+    "mean": 145.57156213499184,
+    "p50": 36.18174600023849,
+    "p95": 481.9966078003745,
+    "p99": 565.652935369507,
+    "min": 27.052619999267336,
+    "max": 855.7399170003919
+  },
+  "e2e_latency_ms": {
+    "n": 200,
+    "mean": 378.890643454979,
+    "p50": 296.1297574997843,
+    "p95": 817.3647821503896,
+    "p99": 1083.7585884199052,
+    "min": 91.96052199968108,
+    "max": 1272.096388999671
+  },
+  "replica_distribution_post": {
+    "aff7fedafbe7": 71,
+    "b377950dc0f0": 73,
+    "ef91e9837eb5": 56
+  },
+  "replica_cv": 0.11379806676741042,
+  "replica_max_min_ratio": 1.3035714285714286,
+  "queue_len_before": 0,
+  "queue_len_after": 0
+}

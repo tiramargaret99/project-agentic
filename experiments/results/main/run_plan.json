@@ -1,0 +1,100 @@
+{
+  "seed": 42,
+  "low": 5.0,
+  "high": 8.0,
+  "reps": 4,
+  "duration_s": 40,
+  "warmup_s": 10,
+  "plan": [
+    [
+      1,
+      "least_conn",
+      5.0
+    ],
+    [
+      1,
+      "round_robin",
+      8.0
+    ],
+    [
+      1,
+      "least_conn",
+      8.0
+    ],
+    [
+      1,
+      "round_robin",
+      5.0
+    ],
+    [
+      2,
+      "least_conn",
+      8.0
+    ],
+    [
+      2,
+      "least_conn",
+      5.0
+    ],
+    [
+      2,
+      "round_robin",
+      5.0
+    ],
+    [
+      2,
+      "round_robin",
+      8.0
+    ],
+    [
+      3,
+      "round_robin",
+      8.0
+    ],
+    [
+      3,
+      "least_conn",
+      8.0
+    ],
+    [
+      3,
+      "least_conn",
+      5.0
+    ],
+    [
+      3,
+      "round_robin",
+      5.0
+    ],
+    [
+      4,
+      "round_robin",
+      8.0
+    ],
+    [
+      4,
+      "least_conn",
+      5.0
+    ],
+    [
+      4,
+      "round_robin",
+      5.0
+    ],
+    [
+      4,
+      "least_conn",
+      8.0
+    ]
+  ],
+  "decision": {
+    "one_run_s": 38.81744337081909,
+    "planned_total_runs": 16,
+    "planned_reps": 4,
+    "planned_duration_s": 40,
+    "est_min": 10.351318232218425,
+    "reduction": "none",
+    "final_reps": 4,
+    "final_duration_s": 40
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "timestamp_utc": "2026-12-15T03:07:29.831054+00:00",
+  "git_commit": "10e9baf4bfbd226900d157f067cd8c3f6e909c3e",
+  "rule": "CAPACITY = highest probed rate with failed==0 and POST p95 < 1000 ms (round_robin, 3 api replicas, API_CPUS=0.3, PLAN_LONG_MS=400/20%/20ms short). Open-loop probe, 5s warmup + 15s measure per rate, stop-at-first-fail intended. Load generator on same host (taskset -c 0 best-effort).",
+  "rates_probed": [
+    {
+      "rate_rps": 4,
+      "completed": 60,
+      "failed": 0,
+      "post_p95_ms": 468.5255389996655,
+      "post_p99_ms": 482.54811190042346,
+      "achieved_rps": 4.0,
+      "throughput_rps": 4.0,
+      "pass_rule": true
+    },
+    {
+      "rate_rps": 6,
+      "completed": 90,
+      "failed": 0,
+      "post_p95_ms": 512.5784252503308,
+      "post_p99_ms": 814.93925529021,
+      "achieved_rps": 6.0,
+      "throughput_rps": 6.0,
+      "pass_rule": true
+    },
+    {
+      "rate_rps": 8,
+      "completed": 120,
+      "failed": 0,
+      "post_p95_ms": 930.026196299832,
+      "post_p99_ms": 972.8040490795775,
+      "achieved_rps": 8.0,
+      "throughput_rps": 8.0,
+      "pass_rule": true
+    },
+    {
+      "rate_rps": 10,
+      "completed": 150,
+      "failed": 0,
+      "post_p95_ms": 982.1969117999752,
+      "post_p99_ms": 1576.8879346402864,
+      "achieved_rps": 10.0,
+      "throughput_rps": 10.0,
+      "pass_rule": true
+    },
+    {
+      "rate_rps": 12,
+      "completed": null,
+      "failed": null,
+      "post_p95_ms": null,
+      "post_p99_ms": null,
+      "achieved_rps": null,
+      "throughput_rps": null,
+      "pass_rule": null,
+      "note": "Probe process stalled/hung after starting rate=12; result not captured. Conservatively treated as not-confirmed-passing; capacity set to 10 (highest confirmed pass)."
+    }
+  ],
+  "capacity_rps": 10.0,
+  "LOW_rps": 5.0,
+  "HIGH_rps": 8.0,
+  "notes": "LOW=0.5*CAPACITY, HIGH=0.8*CAPACITY. Both below confirmed capacity (10 rps). Calibration was partial due to stalled probe at 12 rps; recorded honestly."
+}
