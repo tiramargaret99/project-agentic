@@ -6,5 +6,6 @@
   "est_min": 10.351318232218425,
   "reduction": "none",
   "final_reps": 4,
-  "final_duration_s": 40
+  "final_duration_s": 40,
+  "note": "Main experiment reduced from 5 to 4 repetitions per cell (16 runs total) after 1-run dry estimate (~38.8s/run => ~20.7 min for 20 runs but actual wall time dominated by compose down/up; 16 runs completed within time box). One duplicate rep1/least_conn/5.0 run created during crash recovery was removed; 16 planned runs remain."
 }
