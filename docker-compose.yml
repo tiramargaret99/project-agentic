@@ -1,0 +1,89 @@
+services:
+  redis:
+    image: redis:7.2-alpine
+    command: ["redis-server", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - appnet
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: agentic-platform:local
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      PLAN_SHORT_MS: ${PLAN_SHORT_MS:-20}
+      PLAN_LONG_MS: ${PLAN_LONG_MS:-300}
+      PLAN_LONG_RATIO: ${PLAN_LONG_RATIO:-0.2}
+      PLAN_SEED: ${PLAN_SEED:-42}
+      MOCK_STEP_MIN_MS: ${MOCK_STEP_MIN_MS:-100}
+      MOCK_STEP_MAX_MS: ${MOCK_STEP_MAX_MS:-400}
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz', timeout=2).read()"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    cpus: ${API_CPUS:-0.5}
+    mem_limit: ${API_MEM:-256m}
+    networks:
+      - appnet
+
+  worker:
+    image: agentic-platform:local
+    command: ["python", "-m", "worker.main"]
+    environment:
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-1}
+      MOCK_STEP_MIN_MS: ${MOCK_STEP_MIN_MS:-100}
+      MOCK_STEP_MAX_MS: ${MOCK_STEP_MAX_MS:-400}
+      PLAN_SHORT_MS: ${PLAN_SHORT_MS:-20}
+      PLAN_LONG_MS: ${PLAN_LONG_MS:-300}
+      PLAN_LONG_RATIO: ${PLAN_LONG_RATIO:-0.2}
+      PLAN_SEED: ${PLAN_SEED:-42}
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,redis; r=redis.Redis.from_url(os.environ.get('REDIS_URL','redis://redis:6379/0')); r.ping()"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    cpus: ${WORKER_CPUS:-0.5}
+    mem_limit: ${WORKER_MEM:-256m}
+    networks:
+      - appnet
+
+  nginx:
+    image: nginx:1.27-alpine
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/lb.conf:/etc/nginx/lb.conf:ro
+      - ./nginx/lb_algo.conf:/etc/nginx/lb_algo.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1/healthz >/dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    networks:
+      - appnet
+
+networks:
+  appnet:
+    driver: bridge
