@@ -1,0 +1,84 @@
+{
+  "run_id": "20261215T021839Z-least_conn-rep1-full",
+  "timestamp_utc": "2026-12-15T02:19:01.310512+00:00",
+  "git_commit": "c1a6d574b19b09a990d7fe934b2f2c89a7f7bcb0",
+  "algorithm": "least_conn",
+  "rep": 1,
+  "mode": "full",
+  "seed": 42,
+  "rate_rps": 8.0,
+  "duration_s": 45,
+  "warmup_s": 10,
+  "api_replicas": 3,
+  "worker_replicas": 1,
+  "api_cpus": 0.5,
+  "api_mem_mb": 256,
+  "worker_cpus": 0.5,
+  "worker_mem": "256m",
+  "worker_concurrency": 1,
+  "plan_short_ms": 20,
+  "plan_long_ms": 300,
+  "plan_long_ratio": 0.2,
+  "mock_step_min_ms": 100,
+  "mock_step_max_ms": 400,
+  "max_inflight": 64,
+  "machine": {
+    "nproc": 2,
+    "platform": "Linux-6.8.0-1070-azure-x86_64-with-glibc2.39",
+    "kernel": "6.8.0-1070-azure",
+    "python": "3.14.2",
+    "mem_total_kb": 8132872,
+    "environment": "GitHub Codespaces",
+    "codespace_name": "fantastic-lamp-5vpj9wpwjqxp249pp",
+    "codespaces_machine_type": "unknown"
+  },
+  "docker_version": "29.9.2-2",
+  "docker_compose_version": "Docker Compose version v5.6.1",
+  "images": {
+    "api": "sha256:365d5f2f2e8965d5aed0d0725fabe2a44990e595d5e4afce1285a3b948c341ff",
+    "worker": "sha256:365d5f2f2e8965d5aed0d0725fabe2a44990e595d5e4afce1285a3b948c341ff",
+    "redis": "sha256:2f66de68111e64c3927859f158f8e666066dae2b97d9f82770a6f37a5aa1c335",
+    "nginx": "sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
+    "compose_images_json": "[{\"ID\":\"sha256:365d5f2f2e8965d5aed0d0725fabe2a44990e595d5e4afce1285a3b948c341ff\",\"ContainerName\":\"project-agentic-api-1\",\"Repository\":\"agentic-platform\",\"Tag\":\"local\",\"Platform\":\"linux/amd64\",\"Size\":215593525,\"Created\":\"2026-12-15T01:33:39.723140321Z\",\"LastTagTime\":\"2026-12-15T02:18:44.470681141Z\"},{\"ID\":\"sha256:365d5f2f2e8965d5aed0d0725fabe2a44990e595d5e4afce1285a3b948c341ff\",\"ContainerName\":\"project-agentic-api-2\",\"Repository\":\"agentic-platform\",\"Tag\":\"local\",\"Platform\":\"linux/amd64\",\"Size\":215593525,\"Created\":\"2026-12-15T01:33:39.723140321Z\",\"LastTagTime\":\"2026-12-15T02:18:44.470681141Z\"},{\"ID\":\"sha256:365d5f2f2e8965d5aed0d0725fabe2a44990e595d5e4afce1285a3b948c341ff\",\"ContainerName\":\"project-agentic-api-3\",\"Repository\":\"agentic-platform\",\"Tag\":\"local\",\"Platform\":\"linux/amd64\",\"Size\":215593525,\"Created\":\"2026-12-15T01:33:39.723140321Z\",\"LastTagTime\":\"2026-12-15T02:18:44.470681141Z\"},{\"ID\":\"sha256:2f66de68111e64c3927859f158f8e666066dae2b97d9f82770a6f37a5aa1c335\",\"ContainerName\":\"project-agentic-redis-1\",\"Repository\":\"redis\",\"Tag\":\"7.2-alpine\",\"Platform\":\"linux/amd64\",\"Size\":57068957,\"Created\":\"2026-11-09T20:10:16.513843836Z\",\"LastTagTime\":\"2026-12-15T01:33:53.393864319Z\"},{\"ID\":\"sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10\",\"ContainerName\":\"project-agentic-nginx-1\",\"Repository\":\"nginx\",\"Tag\":\"1.27-alpine\",\"Platform\":\"linux/amd64\",\"Size\":73574743,\"Created\":\"2025-04-16T14:50:31Z\",\"LastTagTime\":\"2026-12-15T01:33:53.66222067Z\"},{\"ID\":\"sha256:365d5f2f2e8965d5aed0d0725fabe2a44990e595d5e4afce1285a3b948c341ff\",\"ContainerName\":\"project-agentic-worker-1\",\"Repository\":\"agentic-platform\",\"Tag\":\"local\",\"Platform\":\"linux/amd64\",\"Size\":215593525,\"Created\":\"2026-12-15T01:33:39.723140321Z\",\"LastTagTime\":\"2026-12-15T02:18:44.470681141Z\"}]"
+  },
+  "load_generator": {
+    "type": "open-loop-constant-rate",
+    "location": "same-codespace-host-process",
+    "cpu_limited": false,
+    "note": "Generator ran as a host Python process in the same Codespace VM (not CPU-capped). This is recorded as an experiment limitation."
+  },
+  "summary_quick": {
+    "run_id": "20261215T021839Z-least_conn-rep1-full",
+    "algorithm": "least_conn",
+    "rep": 1,
+    "total_measured": 253,
+    "completed": 253,
+    "failed": 0,
+    "throughput_rps": 5.622222222222222,
+    "post_latency_ms": {
+      "n": 253,
+      "mean": 113.03765879441883,
+      "median": 42.10419199989701,
+      "p95": 370.6989871994665,
+      "p99": 412.0243051999932,
+      "min": 27.890732999367174,
+      "max": 631.8772929998886,
+      "stdev": 132.29962629179983
+    },
+    "e2e_latency_ms": {
+      "n": 253,
+      "mean": 33953.04662244265,
+      "median": 34138.00964999973,
+      "p95": 35793.79773940018,
+      "p99": 36352.096855760174,
+      "min": 29459.992040000543,
+      "max": 36507.87902199954,
+      "stdev": 1467.5025752334197
+    },
+    "replica_distribution_post": {
+      "97b7a07aaa70": 69,
+      "e7a41f2b8810": 99,
+      "d2fec06a845e": 85
+    }
+  }
+}
