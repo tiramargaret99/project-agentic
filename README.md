@@ -103,48 +103,81 @@ make e1
 ```
 Output: `experiments/results/<run_id>/` (raw.csv, summary.json, meta.json) + `experiments/results/summary.csv` + grafik PNG.
 
-## Hasil E1 (dari `experiments/results/summary.csv`)
+## Hasil Pilot (E1 awal, disimpan di `experiments/results/pilot/`)
 
-<!-- RESULTS_TABLE_START -->
+Eksperimen pilot awal (3 repetisi x 2 algoritma, rate 8 rps, 45 s ukur) disimpan sebagai baseline/pilot di `experiments/results/pilot/`. Pada pilot, latensi end-to-end didominasi antrean worker (bottleneck bukan di API/LB), sehingga pilot dipakai sebagai bukti pipeline, bukan pembanding LB utama.
+
+Ringkasan pilot (dari `experiments/results/pilot/summary.csv`):
+
 | algorithm | runs | requests_total | requests_completed | requests_failed | throughput_rps | post_mean_ms | post_median_ms | post_p95_ms | post_p99_ms | e2e_mean_ms | e2e_median_ms | e2e_p95_ms | e2e_p99_ms | replica_cv | replica_max_min_ratio |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | least_conn | 3 | 772 | 772 | 0 | 5.719 | 111.078 | 42.983 | 367.408 | 399.662 | 33021.052 | 33293.980 | 37156.198 | 38730.857 | 0.100 | 1.435 |
 | round_robin | 3 | 747 | 747 | 0 | 5.533 | 99.547 | 40.694 | 360.693 | 395.450 | 33541.730 | 33286.337 | 37257.306 | 38182.553 | 0.060 | 1.197 |
-<!-- RESULTS_TABLE_END -->
 
-**Per-run (ringkas):**
+## Hasil Utama (Main E1, bottleneck di API tier)
 
-| run_id | algorithm | rep | total_measured | completed | failed | throughput_rps | post_p95_ms | e2e_p95_ms | dist_post |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---|
-| 20261215T021839Z-least_conn-rep1-full | least_conn | 1 | 253 | 253 | 0 | 5.622 | 373.446 | 36097.964 | `{"60c46cb0c65a": 84, "97b7a07aaa70": 69, "e7a41f2b8810": 100}` |
-| 20261215T022157Z-round_robin-rep1-full | round_robin | 1 | 249 | 249 | 0 | 5.533 | 358.082 | 37925.645 | `{"124acc083228": 82, "28fa83205586": 88, "7243689540b7": 79}` |
-| 20261215T022516Z-least_conn-rep2-full | least_conn | 2 | 264 | 264 | 0 | 5.867 | 360.095 | 37983.754 | `{"cb2b57797dce": 88, "d2fec06a845e": 85, "e9e2a61f810c": 91}` |
-| 20261215T022834Z-round_robin-rep2-full | round_robin | 2 | 264 | 264 | 0 | 5.867 | 351.013 | 37524.224 | `{"5287a239b71e": 91, "7d6cb6e0f4d3": 88, "c56ad469a772": 85}` |
-| 20261215T023152Z-round_robin-rep3-full | round_robin | 3 | 234 | 234 | 0 | 5.200 | 370.658 | 36189.777 | `{"946c78508eb1": 81, "c0f744819a55": 76, "cfa139604a7f": 77}` |
-| 20261215T023510Z-least_conn-rep3-full | least_conn | 3 | 255 | 255 | 0 | 5.667 | 361.161 | 38463.344 | `{"3e9da0290a61": 76, "8c3fb73b390d": 94, "c2b34b3790a9": 85}` |
+Lihat detail lengkap di `RESULTS_MAIN.md` dan artefak `experiments/results/main/`.
 
-Grafik (dihasilkan otomatis):
-- `experiments/results/chart_latency_distribution.png` (distribusi latensi POST & end-to-end, box plot)
-- `experiments/results/chart_distribution.png` (distribusi request per replica per algoritma)
-- `experiments/results/chart_p95_p99.png` (p95/p99)
+**Kalibrasi (ringkas):** CAPACITY = rate tertinggi dengan `failed==0` dan `POST p95 < 1000 ms` (round_robin, 3 API replica, `API_CPUS=0.3`). Probe: 4/6/8/10 rps PASS (p95 468.5/512.6/930.0/982.2 ms). Rate 12 rps macet (tidak tertangkap) -> kapasitas konservatif 10 rps. `LOW=5 rps`, `HIGH=8 rps`.
+
+**Desain main:** algoritma {round_robin,least_conn} x rate {5,8}, 4 repetisi/sel = 16 run (dikurangi dari 5 karena batas waktu; dicatat). Tiap run: recreate container, verifikasi limit, warm-up 10 s, ukur 40 s. Worker dibuat non-bottleneck (`WORKER_CONCURRENCY=32`, step 50-150 ms; probe queue=0).
+
+**Tabel agregat (dari `experiments/results/main/summary_main.csv`):**
+
+| rate_target_rps | algorithm | n_runs | post_p50_ms_mean | post_p50_ms_sd | post_p95_ms_mean | post_p95_ms_sd | post_p99_ms_mean | post_p99_ms_sd | e2e_p95_ms_mean | e2e_p95_ms_sd | throughput_rps_mean | replica_cv_mean | replica_cv_sd |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 5.0 | least_conn | 5 | 44.618 | 5.537 | 489.807 | 10.268 | 668.876 | 147.281 | 830.122 | 58.831 | 5.000 | 0.093 | 0.028 |
+| 5.0 | round_robin | 5 | 64.437 | 16.662 | 614.832 | 139.088 | 946.787 | 111.185 | 948.008 | 80.895 | 5.000 | 0.097 | 0.057 |
+| 8.0 | least_conn | 4 | 61.300 | 11.710 | 564.907 | 94.628 | 876.221 | 33.865 | 990.721 | 58.308 | 8.000 | 0.052 | 0.016 |
+| 8.0 | round_robin | 4 | 106.786 | 9.928 | 962.370 | 167.577 | 1356.627 | 254.017 | 1243.106 | 198.988 | 7.975 | 0.047 | 0.024 |
+
+**Uji statistik level run (dari `experiments/results/main/stats_main.csv`, permutation test dua sisi exact + bootstrap 95% CI, seed 42; tanpa koreksi multiple-comparison):**
+
+| rate | metric | mean least_conn | mean round_robin | diff (lc-rr) | p_perm | 95% CI low | 95% CI high |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 5.0 | post_p95_ms | 489.807 | 614.832 | -125.024 | 0.007937 | -250.012 | -49.464 |
+| 5.0 | post_p99_ms | 668.876 | 946.787 | -277.911 | 0.007937 | -425.430 | -131.392 |
+| 5.0 | replica_cv | 0.093 | 0.097 | -0.004 | 0.888889 | -0.054 | 0.045 |
+| 8.0 | post_p95_ms | 564.907 | 962.370 | -397.463 | 0.028571 | -567.559 | -250.259 |
+| 8.0 | post_p99_ms | 876.221 | 1356.627 | -480.406 | 0.028571 | -694.594 | -273.950 |
+| 8.0 | replica_cv | 0.052 | 0.047 | 0.006 | 0.657143 | -0.019 | 0.028 |
+
+Observasi deskriptif: pada data ini POST p95/p99 lebih rendah pada least_conn di kedua rate (CI bootstrap selisih tidak melintasi 0; p permutation kecil pada sampel kecil ini), sedangkan CV replica tidak menunjukkan perbedaan jelas (CI melintasi 0, p besar). Ini bukan bukti kausal; n kecil (4-5 run/sel), satu VM 2 vCPU bersama, beban mock.
+
+Grafik: `experiments/results/main/chart_p95_by_algo_rate.png`, `chart_distribution_by_algo_rate.png`, `chart_ecdf_post_high.png`.
+
+## Cara Reproduksi Main E1
+
+```bash
+# pastikan dependency terpasang
+python -m pip install -r requirements-dev.txt
+# kalibrasi (tulis experiments/results/main/calibration.json)
+taskset -c 0 python -u experiments/e1_main.py --calibrate --seed 42
+# eksperimen utama (butuh waktu; jalankan di background)
+nohup taskset -c 0 python -u experiments/e1_main.py --main --seed 42 --reps 4 --duration 40 --warmup 10 > /tmp/main_e1.log 2>&1 &
+tail -f /tmp/main_e1.log
+# analisis
+python experiments/analyze_main.py --results-dir experiments/results/main --out-dir experiments/results/main
+```
 
 ## Keterbatasan
-- **Lingkungan tunggal (single VM):** semua container (nginx, 3 api, worker, redis) dan generator beban berjalan di satu mesin Codespaces yang berbagi CPU/memori/I/O; ada kontensi sumber daya.
-- **Generator beban satu mesin & tidak di-cap CPU:** load generator berjalan sebagai proses Python di host yang sama (bukan container dengan `--cpus`), sehingga ikut memakai CPU yang sama dengan sistem uji. Ini dicatat di `meta.json`.
-- **Mock LLM / workload simulasi:** tidak ada panggilan model nyata; "planning" adalah busy-loop CPU deterministik dan langkah worker adalah sleep + tool tiruan.
-- **Skala kecil (n=3):** hanya 3 repetisi per algoritma, tanpa uji signifikansi statistik; hasil bersifat deskriptif.
-- **Durasi singkat (45 s ukur):** cukup untuk demo, belum mewakili beban produksi jangka panjang.
-- **Algoritma Nginx default:** `least_conn` pada Nginx open-source berbasis jumlah koneksi aktif (bukan least-time); perilaku dipengaruhi keep-alive/konkurensi.
-- **End-to-end mencakup waktu tunggu worker:** e2e di atas ~33 dtk didominasi antrean/penyelesaian di worker (1 worker, konkurensi 1) pada laju 8 rps, bukan hanya overhead LB.
+- **Lingkungan tunggal (single VM 2 vCPU):** semua container dan generator beban berjalan di satu mesin Codespaces; kontensi CPU/memori/I/O.
+- **Generator beban di host yang sama:** load generator berjalan sebagai proses Python host (best-effort `taskset -c 0`), bukan container terisolasi `--cpus=0.5`.
+- **Mock LLM / workload simulasi:** planning CPU adalah busy-loop deterministik (bukan inferensi model nyata); worker mock sleep+tool.
+- **Sampel kecil:** 4-5 repetisi per sel; uji statistik bersifat deskriptif/eksploratif, tanpa koreksi multiple-comparison.
+- **Kalibrasi parsial:** probe rate 12 rps macet/tidak tertangkap; kapasitas dipilih konservatif dari rate 10 rps yang lolos.
+- **Durasi singkat (40 s ukur, 10 s warmup).**
+- **Nginx open-source `least_conn`** berbasis koneksi aktif (bukan least-time).
 
 ## Catatan
-- `nginx` me-resolve nama service `api` saat start; setelah `--scale` harus `docker compose restart nginx` (sudah di-handle oleh `make up` dan `scripts/set_lb.sh --restart` bila diperlukan).
-- `set_lb.sh` menulis `nginx/lb.conf` (direktif `least_conn;` atau kosong untuk round robin) lalu reload nginx.
-- Pin versi Python package sesuai yang benar-benar terpasang (`requirements.txt` / `requirements-dev.txt`). Image Docker memakai tag minor stabil (`python:3.12-slim`, `redis:7.2-alpine`, `nginx:1.27-alpine`).
+- `nginx` me-resolve nama service `api` saat start; setelah `--scale` harus `docker compose restart nginx` (di-handle oleh `make up` / skrip).
+- `set_lb.sh` menulis `nginx/lb.conf` lalu reload nginx.
+- Pin versi Python package sesuai yang benar-benar terpasang (`requirements.txt` / `requirements-dev.txt`). Image Docker: `python:3.12-slim`, `redis:7.2-alpine`, `nginx:1.27-alpine`.
 
 ## Belum terverifikasi
 - Pengujian pada VM/cloud terpisah (multi-node) atau di luar Codespaces.
-- Uji signifikansi statistik (jumlah repetisi lebih banyak, interval kepercayaan/uji hipotesis).
-- Pengaruh variasi laju lebih tinggi/rendah (sweep RATE) dan jumlah replica/worker berbeda.
-- Perilaku di bawah beban jaringan nyata antar node (latency/jitter jaringan).
-- Reproduksi di mesin dengan spesifikasi berbeda (hasil ini spesifik ke environment Codespaces yang dipakai).
+- Uji signifikansi dengan n lebih besar / koreksi multiple-comparison / uji hipotesis praregistrasi.
+- Pengaruh sweep rate/replica/worker/concurrency yang lebih luas.
+- Perilaku di bawah latensi/jitter jaringan nyata antar node.
+- Reproduksi di mesin spesifikasi berbeda (hasil spesifik ke Codespaces 2 vCPU yang dipakai).
+- Hasil rate 12 rps (probe macet) dan titik saturasi penuh.
